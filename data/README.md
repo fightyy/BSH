@@ -176,7 +176,7 @@ Boundary strength of simulated tumors under different push power values.
 - Column definitions: same as `fig3_hu_time_boundary_silhouette_freq.csv`  
 - `push_prop`: push power, proportion of tumor diameter allowed as maximum push distance  
 
-#### `fig3_hu_time_boundary_silhouette.csv`  
+#### `fig3_hu_time_combine_all_boundary_silhouette.csv`  
 Boundary strength of neutral simulations (no selection).  
 - Column definitions: same as `fig3_hu_time_boundary_silhouette_freq.csv`  
 
@@ -233,7 +233,7 @@ ENN values under different migration rates.
 
 ### Figure 5
 
-#### `fig5_hu_time_boundary_mob_selection_single_birth0.4_0.1-0.9.csv`  
+#### `fig5_hu_time_boundary_mob_selection_single_birth0.4_0.1-0.9_checked.csv`  
 MOBSTER output per sample in simulations with selection.  
 - General parameter columns: see `fig3_hu_result_hu_time_result.csv`  
 - `mobster_result_vec`: MOBSTER result for each sample  
@@ -264,7 +264,7 @@ MOBSTER results for each sample in real data.
 Sliding-window MOBSTER results for real data.  
 - Column definitions: see `fig5_mob_boundary_real_data.csv`  
 
-#### `fig5_mob_single_window_neutral.csv`  
+#### fig5_mob_single_window_neutral_hu_time_checked.csv
 MOBSTER output for each sample and sliding window in neutral simulations.  
 - Column definitions: see `fig5_hu_time_boundary_mob_selection_single_birth0.4_0.1-0.9.csv`  
 

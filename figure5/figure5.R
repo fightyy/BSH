@@ -169,7 +169,7 @@ ggsave("figure5c.pdf", unit="cm", width=6, height=5,dpi = 300)
 
 ###figure5d----
 #Proportion of sectors that are tested positive for natural selection among sectors that are at the block boundary  vs those at the block-interior 
-df <- read_csv("../data/fig5_hu_time_boundary_mob_selection_single_birth0.4_0.1-0.9.csv")
+df <- read_csv("../data/fig5_hu_time_boundary_mob_selection_single_birth0.4_0.1-0.9_checked.csv")
 #find genetic class boundary according to Gabriel neighborhood graph (Samples that are neighbors to each other belong to different genetic class)
 tol_value <- 1  #tolerance value (tolerate location errors)
 df_boundary <- df %>%
@@ -309,7 +309,7 @@ p <- ggplot(plot_df, aes(x = group, y = proportion, fill = group)) +
 ggsave("figure5f.pdf", unit="cm", width=4, height=5,dpi = 300)
 
 ##figure5g----
-df <- read_csv("../data/fig5_mob_single_window_neutral.csv") %>% filter(mobster_test_type == "single")
+df <- read_csv("../data/fig5_mob_single_window_neutral_hu_time_checked.csv") %>% filter(mobster_test_type == "single")
 #find genetic class boundary according to Gabriel neighborhood graph (Samples that are neighbors to each other belong to different genetic class)
 tol_value <- 1  
 df_boundary <- df %>%
@@ -362,7 +362,7 @@ ggsave("figure5g.pdf",unit="cm", width=5, height=5,dpi = 300)
 ###figure5h----
 #Proportion of sectors that are tested positive for natural selection (y-axis) when simulating neutrally evolving tumors.
 #Comparison between sectors that are at the tumor periphery and those that are the tumor interior
-df <- read_csv("../data/fig5_mob_single_window_neutral.csv") %>% filter(mobster_test_type == "single")
+df <- read_csv("../data/fig5_mob_single_window_neutral_hu_time_checked.csv") %>% filter(mobster_test_type == "single")
 df_outline <- read_csv("../data/fig5_result_sim_center_edge_neutral_0.25.csv") %>% dplyr::select(sample, seed, location)
 df_summary <- df %>% left_join(df_outline, by=c("sample"="sample", "seed"="seed")) %>% 
   group_by(seed, location) %>% summarise(selected_prop = mean(mobster_result_vec == "selected"),.groups = "drop") %>% 
@@ -387,7 +387,7 @@ ggsave("figure5h.pdf",unit="cm", width=5, height=5,dpi = 300)
 #figure5i----
 #Proportion of cases tested positive for natural selection when simulating neutrally evolving tumors.
 #When we test using a slide window approach, we observed a higher proportion of selected tests.
-df <- read_csv("../data/fig5_mob_single_window_neutral.csv")
+df <- read_csv("../data/fig5_mob_single_window_neutral_hu_time_checked.csv")
 df_summary <- df %>%
   group_by(seed, mobster_test_type) %>%
   summarise(selected_prop = mean(mobster_result_vec == "selected"),
@@ -585,9 +585,11 @@ ggsave("figure5n.pdf",unit="cm", width=3, height=4,dpi = 300)
 df_dnds <- read_csv("../data/fig5_result_dnds_singles_sample.csv")
 df_mobster <- read_csv("../data/fig5_mob_pileup_result_ccf_vaf_window_single.csv")
 df_mobster_single <- df_mobster %>% filter(sample_type == "one_sample", input_type=="ccf_mean") %>%
-  mutate(samples = gsub("LUAD", "", samples))
-df_dnds_all <- df_dnds %>% filter(name == "wall") %>% na.omit()
-df_mobster_dnds <- df_dnds_all %>% left_join(df_mobster_single, by=c("SampleID" = "samples")) %>% na.omit() 
+  mutate(samples = sub("^LUAD_", "", samples))
+df_dnds_all <- df_dnds %>% filter(name == "wall")
+df_mobster_dnds <- df_dnds_all %>%
+  left_join(df_mobster_single, by = c("SampleID" = "samples")) %>%
+  filter(is.finite(mle), !is.na(mobster_result))
 comparisons_list <- list(c("selected", "neutral"))
 ggplot(df_mobster_dnds, aes(x=mobster_result, y=mle, fill=mobster_result)) +
   geom_boxplot(outlier.shape =NA) +
@@ -596,15 +598,17 @@ ggplot(df_mobster_dnds, aes(x=mobster_result, y=mle, fill=mobster_result)) +
     method = "wilcox.test",
     paired = FALSE,
     label = "p.signif",
-    size = 6 / .pt
+    size = 6 / .pt,
+    label.y = 1.5,
+    tip.length = 0.01
   ) + scale_fill_manual(values = c("selected" = "#E69F00", "neutral" = "#56B4E9")) +
   scale_x_discrete(labels=c("selected" = "Selected\nsample", "neutral"="Neutral\nsample"))+
   labs(
     x = NULL,
     y = expression( italic(d["N"]/d["S"]) )
   )+
-  ylim(0.5,1.7)+
+  coord_cartesian(ylim = c(0.5, 1.7))+
   my_theme()+
   theme(
     legend.position = "none")
-ggsave("figure5p.pdf",unit="cm", width=3.5, height=4,dpi = 300)
+ggsave("figure5o.pdf",unit="cm", width=3.5, height=4,dpi = 300)

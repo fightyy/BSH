@@ -14,6 +14,7 @@ suppressPackageStartupMessages({
   library(patchwork)
   library(mobster)
   library(ggtext)
+  library(rstatix)
 })
 
 setwd(this.dir())
@@ -385,7 +386,7 @@ p <- ggplot(dat, aes(method, support, fill = method)) +
 if (nrow(tests) > 0) {
   p <- p + stat_pvalue_manual(
     tests, label = "label", xmin = "group1", xmax = "group2",
-    y.position = "y.position", family = "Arial", size = 7 / .pt,
+    y.position = "y.position",  size = 7 / .pt,
     hide.ns = TRUE, inherit.aes = FALSE
   )
 }
@@ -396,15 +397,15 @@ ggsave("figure4f.pdf", p, width = 5.5, height = 5, units = "cm")
 #The relationship between sector size  and blockness (ENNmn value)
 sizes <- as.character(seq(4, 24, 4))
 df <- read_csv("../data/fig4_result_sim_sample_strategy_neutral_push1.csv", show_col_types = FALSE) %>%
-  filter((strategy_type == "sector_size" & sample_diameter %in% as.numeric(sizes)) |
-           (strategy_type == "base" & sample_diameter == 16)) %>%
-  dplyr::select(-any_of(c("cat1", "cat2", "n_cross_edges", "n_cat1", "n_cat2", "n_samples"))) %>%
-  distinct() %>%
+  # All six sizes, including 16, use the common-intersection sampling scheme.
+  filter(strategy_type == "sector_size", sample_diameter %in% as.numeric(sizes)) %>%
   transmute(
+    seed,
     sector = factor(as.character(sample_diameter), levels = sizes),
     enn = as.numeric(value_enn)
   ) %>%
-  filter(is.finite(enn))
+  filter(is.finite(enn)) %>%
+  distinct(seed, sector, enn)
 
 tests <- df %>%
   wilcox_test(enn ~ sector, ref.group = "16", p.adjust.method = "BH", exact = FALSE) %>%
@@ -413,8 +414,7 @@ tests <- df %>%
 p <- ggplot(df, aes(sector, enn)) +
   geom_boxplot(width = 0.7, outlier.shape = NA, linewidth = 0.35, fill = "white") +
   geom_jitter(width = 0.2, size = 0.5, alpha = 0.6, color = "#1f77b4") +
-  stat_pvalue_manual(tests, label = "p.adj.signif", size = 5 / .pt,
-                     family = "Arial", tip.length = 0.01) +
+  stat_pvalue_manual(tests, label = "p.adj.signif", size = 5 / .pt, tip.length = 0.01) +
   scale_x_discrete(drop = FALSE) +
   labs(x = "Sector side length (deme units)", y = expression(ENN[MN])) +
   my_theme() +
@@ -423,8 +423,7 @@ p <- ggplot(df, aes(sector, enn)) +
     plot.title = element_text(
       face = "bold",
       hjust = 0.5,
-      size = 10,
-      family = "Arial"
+      size = 10
     ),
     axis.text.x = element_text(angle = 0),
     axis.title.x = element_text(
@@ -467,15 +466,11 @@ test <- plot_df %>%
 p <- ggplot(plot_df, aes(molecular_group, silhouette)) +
   geom_boxplot(width = 0.62, outlier.shape = NA,
                linewidth = 0.4, fill = "#1f77b4", color = "black") +
-  stat_pvalue_manual(test, label = "p.signif", size = 7 / .pt,
-                     family = "Arial", tip.length = 0.01) +
+  stat_pvalue_manual(test, label = "p.signif", size = 7 / .pt, tip.length = 0.01) +
   scale_y_continuous(expand = expansion(mult = c(0.05, 0.18))) +
   labs(x = "Molecular subtype", y = "Silhouette value") +
   my_theme() +
   theme(
-    text = element_text(
-      family = "Arial"
-    ),
     legend.position = "none",
     axis.text.x = element_text(
       angle = 0,

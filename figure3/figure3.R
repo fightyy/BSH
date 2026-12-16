@@ -318,7 +318,9 @@ ggsave("figure3g.pdf", unit="cm", width=6, height=5,dpi = 300)
 
 ###figure3h----
 #Boxplot of ENNmn values across different selection intensity with varying selective coefficients
-df <- read_csv("../data/fig3_hu_result_hu_time_result.csv")
+df <- read_csv("../data/fig3_hu_time_combine_all_boundary_silhouette.csv") %>% 
+  dplyr::select(-c("cat1", "cat2", "n_cross_edges", "n_cat1", "n_cat2", "n_samples", "silhouette_mean")) %>%
+  distinct()
 df_long <- df  %>%
   pivot_longer(cols = c(value_enn, value_lsi),
                names_to = "ls_type",
@@ -418,7 +420,9 @@ ggsave("figure3i.pdf", units="cm", width=5, height=5)
 
 ###figure3j----
 #Boxplot of ENNmn values across different pushing power
-df <- read_csv("../data/fig3_hu_result_hu_time_result.csv")
+df <- read_csv("../data/fig3_hu_time_combine_all_boundary_silhouette.csv") %>% 
+  dplyr::select(-c("cat1", "cat2", "n_cross_edges", "n_cat1", "n_cat2", "n_samples", "silhouette_mean")) %>%
+  distinct()
 small_df <- df_long %>% filter(s_coef==0 &  death_rate==0.3 & mut_rate==0.6 & sample_diameter==16 & vaf_cutoff==0 & push_prop %in% c(0, 0.5, 1)) %>%
   mutate(push_prop = as.character(push_prop))
 comparisons <- lapply(
